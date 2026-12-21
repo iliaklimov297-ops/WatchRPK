@@ -1,0 +1,39 @@
+name: Build All RPKs
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Build RPK apps
+        run: |
+          mkdir -p READY_RPK
+          for dir in */; do
+            if [ "$dir" != "READY_RPK/" ] && [ -f "${dir}package.json" ]; then
+              cd "$dir"
+              npm install
+              npm install aiot-toolkit@1.0.18 --save-dev
+              npm run build
+              cp dist/*.rpk ../READY_RPK/ || true
+              cd ..
+            fi
+          done
+
+      - name: Upload RPKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Watch-RPK-Apps
+          path: READY_RPK/*.rpk

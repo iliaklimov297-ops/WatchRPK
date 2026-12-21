@@ -1,0 +1,12 @@
+{
+  "name": "geodash",
+  "version": "1.0.0",
+  "description": "Geometry Dash for Redmi Watch 4",
+  "scripts": {
+    "build": "hap-build",
+    "release": "hap-release"
+  },
+  "devDependencies": {
+    "aiot-toolkit": "1.0.18"
+  }
+}

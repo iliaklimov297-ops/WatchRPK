@@ -235,6 +235,45 @@ export default {
     const px2 = 108
     const py1 = this.py + 4
     const py2 = this.py + 32
+    this.canDouble = false
+} else {
+this.grounded = false
+}
+const vis = []
+const px1 = 84
+const px2 = 108
+const py1 = this.py + 4
+const py2 = this.py + 32
+for (let i = 0; i < this.allObs.length; i++) {
+const o = this.allObs[i]
+const sx = Math.round(o.x - this.scrollX)
+if (sx + o.w < -20 || sx > 410) continue
+o.sx = sx
+vis.push(o)
+if (o.t === 'p' && px2 > sx && px1 < sx + o.w && py2 >= o.y && py1 < o.y + o.h) {
+this.vy = -14.2
+this.grounded = false
+} else if (o.t === 'o' && !o.u && px2 > sx - 14 && px1 < sx + o.w + 14 && py2 > o.y - 14 && py1 < o.y + o.h + 14) {
+this.canDouble = true
+o.u = true
+o.cls = 'orb-used'
+} else if (o.t === 'b' && px2 > sx && px1 < sx + o.w && py2 > o.y && py1 < o.y + o.h) {
+if (this.vy >= 0 && py2 - this.vy <= o.y + 16) {
+this.py = o.y - 32
+this.vy = 0
+this.grounded = true
+} else {
+this.dead = 24
+return
+}
+} else if (o.t === 's' && px2 > sx + 5 && px1 < sx + o.w - 5 && py2 > o.y - 8) {
+this.dead = 24
+return
+}
+}
+this.obs = vis
+}
+}
 
     for (let i = 0; i < this.allObs.length; i++) {
       const o = this.allObs[i]

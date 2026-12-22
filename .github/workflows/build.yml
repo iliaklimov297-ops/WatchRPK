@@ -27,7 +27,7 @@ jobs:
               mkdir -p src/common
               python3 -c "import zlib, struct; w=h=80; raw=b''.join(b'\x00'+b'\x25\x63\xeb\xff'*w for _ in range(h)); png=b'\x89PNG\r\n\x1a\n'+b''.join(struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff) for t,d in [(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0)),(b'IDAT',zlib.compress(raw)),(b'IEND',b'')]); open('src/common/logo.png','wb').write(png)"
               npm install aiot-toolkit@1.0.18
-              node ./node_modules/aiot-toolkit/bin/index.js build
+              ./node_modules/.bin/aiot build
               cp dist/*.rpk ../READY_RPK/
               cd ..
             fi

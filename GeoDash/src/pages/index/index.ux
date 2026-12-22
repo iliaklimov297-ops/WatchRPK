@@ -1,19 +1,19 @@
 <template>
   <div class="box">
-    <canvas id="gameCanvas" style="width: 390px; height: 450px;" ontouchstart="onTouchStart"></canvas>
+    <canvas id="gameCanvas" width="390" height="450" style="width: 390px; height: 450px;" ontouchstart="onTouchStart"></canvas>
   </div>
 </template>
 <style>
   .box { width: 390px; height: 450px; background-color: #000000; }
 </style>
 <script>
-import vibrator from '@system.vibrator'
-import storage from '@system.storage'
-
 export default {
   private: {
-    ctx: null, timer: null, screen: 'menu', levelIdx: 0,
-    bestScores: new Array(0, 0, 0, 0, 0),
+    ctx: null,
+    timer: null,
+    screen: 'menu',
+    levelIdx: 0,
+    bestScores: [0, 0, 0, 0, 0],
     levels: [
       { name: '1. STEREO MADNESS', bg: '#081229', ground: '#1E3A8A', accent: '#38BDF8', speed: 7, len: 2600 },
       { name: '2. BACK ON TRACK', bg: '#062016', ground: '#065F46', accent: '#34D399', speed: 8, len: 3000 },
@@ -21,132 +21,283 @@ export default {
       { name: '4. DRY OUT', bg: '#2B0909', ground: '#7F1D1D', accent: '#F87171', speed: 9.5, len: 3800 },
       { name: '5. BASE AFTER BASE', bg: '#241904', ground: '#78350F', accent: '#FBBF24', speed: 10.5, len: 4300 }
     ],
-    player: { x: 85, y: 290, size: 32, vy: 0, rot: 0, grounded: true, canDouble: false },
-    obstacles: [], scrollX: 0, attempts: 1, deadTimer: 0
+    player: { x: 85, y: 290, size: 32, vy: 0, grounded: true, canDouble: false },
+    obstacles: [],
+    scrollX: 0,
+    attempts: 1,
+    deadTimer: 0
   },
-  onReady() { this.loadProgress(); this.initCanvas() },
-  onShow() { this.initCanvas() },
-  onHide() { if (this.timer) { clearInterval(this.timer); this.timer = null } },
-  onDestroy() { if (this.timer) { clearInterval(this.timer); this.timer = null } },
-  loadProgress() {
-    storage.get({
-      key: 'gd_best',
-      success: (d) => { if (d) { try { const a = JSON.parse(d); if (a.length === 5) this.bestScores = a } catch (e) {} } }
-    })
-  },
-  saveProgress() { storage.set({ key: 'gd_best', value: JSON.stringify(this.bestScores) }) },
-  initCanvas() {
+
+  onShow() {
     const c = this.$element('gameCanvas')
-    if (!c) return
-    this.ctx = c.getContext('2d')
+    if (c) {
+      this.ctx = c.getContext('2d')
+      this.draw()
+    }
     if (this.timer) clearInterval(this.timer)
-    this.timer = setInterval(() => { this.update(); this.draw() }, 33)
+    this.timer = setInterval(() => {
+      this.update()
+      this.draw()
+    }, 40)
   },
+
+  onHide() {
+    if (this.timer) {
+      clearInterval(this.timer)
+      this.timer = null
+    }
+  },
+
+  onDestroy() {
+    if (this.timer) {
+      clearInterval(this.timer)
+      this.timer = null
+    }
+  },
+
   buildLevel(idx) {
-    const obs = []; const lv = this.levels[idx]; let x = 520; let seed = (idx + 1) * 137
-    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 }
+    const obs = []
+    const lv = this.levels[idx]
+    let x = 520
+    let seed = (idx + 1) * 137
+    const rnd = () => {
+      seed = (seed * 9301 + 49297) % 233280
+      return seed / 233280
+    }
     while (x < lv.len - 280) {
       const r = rnd()
-      if (r < 0.3) { obs.push({ t: 's', x: x, y: 322, w: 28, h: 30 }); x += 230 }
-      else if (r < 0.55 && idx >= 1) { obs.push({ t: 's', x: x, y: 322, w: 28, h: 30 }, { t: 's', x: x + 28, y: 322, w: 28, h: 30 }); x += 270 }
-      else if (r < 0.78) { obs.push({ t: 'b', x: x, y: 284, w: 75, h: 38 }); if (idx >= 2) obs.push({ t: 's', x: x + 100, y: 322, w: 28, h: 30 }); x += 280 }
-      else { obs.push({ t: 's', x: x, y: 322, w: 28, h: 30 }, { t: 'o', x: x + 32, y: 245, w: 26, h: 26, u: false }, { t: 's', x: x + 65, y: 322, w: 28, h: 30 }); x += 310 }
+      if (r < 0.32) {
+        obs.push({ t: 's', x: x, y: 322, w: 28, h: 30 })
+        x += 235
+      } else if (r < 0.56 && idx >= 1) {
+        obs.push({ t: 's', x: x, y: 322, w: 28, h: 30 })
+        obs.push({ t: 's', x: x + 28, y: 322, w: 28, h: 30 })
+        x += 275
+      } else if (r < 0.80) {
+        obs.push({ t: 'b', x: x, y: 284, w: 76, h: 38 })
+        if (idx >= 2) obs.push({ t: 's', x: x + 102, y: 322, w: 28, h: 30 })
+        x += 285
+      } else {
+        obs.push({ t: 's', x: x, y: 322, w: 28, h: 30 })
+        obs.push({ t: 'o', x: x + 32, y: 245, w: 26, h: 26, u: false })
+        obs.push({ t: 's', x: x + 66, y: 322, w: 28, h: 30 })
+        x += 315
+      }
     }
     this.obstacles = obs
   },
-  startLevel(idx) { this.levelIdx = idx; this.attempts = 1; this.resetRun(); this.screen = 'play' },
+
+  startLevel(idx) {
+    this.levelIdx = idx
+    this.attempts = 1
+    this.resetRun()
+    this.screen = 'play'
+  },
+
   resetRun() {
     this.buildLevel(this.levelIdx)
-    this.player = { x: 85, y: 290, size: 32, vy: 0, rot: 0, grounded: true, canDouble: false }
-    this.scrollX = 0; this.deadTimer = 0
+    this.player = { x: 85, y: 290, size: 32, vy: 0, grounded: true, canDouble: false }
+    this.scrollX = 0
+    this.deadTimer = 0
   },
+
   onTouchStart(e) {
     const t = e.touches && e.touches[0] ? e.touches[0] : { clientX: 195, clientY: 225 }
     if (this.screen === 'menu') {
       for (let i = 0; i < 5; i++) {
-        if (t.clientY >= 85 + i * 68 && t.clientY <= 141 + i * 68 && t.clientX >= 25 && t.clientX <= 365) { this.startLevel(i); return }
+        if (t.clientY >= 85 + i * 68 && t.clientY <= 141 + i * 68 && t.clientX >= 25 && t.clientX <= 365) {
+          this.startLevel(i)
+          return
+        }
       }
     } else if (this.screen === 'play') {
-      if (t.clientX <= 85 && t.clientY <= 65) { this.screen = 'menu'; return }
+      if (t.clientX <= 90 && t.clientY <= 70) {
+        this.screen = 'menu'
+        return
+      }
       if (this.deadTimer > 0) return
-      if (this.player.grounded) { this.player.vy = -14.5; this.player.grounded = false }
-      else if (this.player.canDouble) { this.player.vy = -14.5; this.player.canDouble = false }
+      if (this.player.grounded) {
+        this.player.vy = -15
+        this.player.grounded = false
+      } else if (this.player.canDouble) {
+        this.player.vy = -15
+        this.player.canDouble = false
+      }
     } else if (this.screen === 'win') {
-      if (t.clientY >= 260 && t.clientY <= 325) { if (this.levelIdx < 4) this.startLevel(this.levelIdx + 1); else this.screen = 'menu' }
-      else if (t.clientY >= 335 && t.clientY <= 395) { this.screen = 'menu' }
+      if (t.clientY >= 260 && t.clientY <= 325) {
+        if (this.levelIdx < 4) this.startLevel(this.levelIdx + 1)
+        else this.screen = 'menu'
+      } else if (t.clientY >= 335 && t.clientY <= 395) {
+        this.screen = 'menu'
+      }
     }
   },
+
   update() {
     if (this.screen !== 'play') return
-    if (this.deadTimer > 0) { this.deadTimer--; if (this.deadTimer === 0) { this.attempts++; this.resetRun() } return }
-    const lv = this.levels[this.levelIdx]; this.scrollX += lv.speed
-    const pct = Math.min(100, Math.floor((this.scrollX / lv.len) * 100))
-    if (pct > this.bestScores[this.levelIdx]) this.bestScores[this.levelIdx] = pct
-    if (this.scrollX >= lv.len) { this.bestScores[this.levelIdx] = 100; this.saveProgress(); this.screen = 'win'; return }
-    const p = this.player; p.vy += 1.15; p.y += p.vy
-    p.rot = !p.grounded ? p.rot + 10 : Math.round(p.rot / 90) * 90
-    if (p.y >= 290) { p.y = 290; p.vy = 0; p.grounded = true; p.canDouble = false } else { p.grounded = false }
-    const px1 = p.x + 4, px2 = p.x + p.size - 4, py1 = p.y + 4, py2 = p.y + p.size
-    for (let i = 0; i < this.obstacles.length; i++) {
-      const o = this.obstacles[i], ox1 = o.x - this.scrollX, ox2 = ox1 + o.w
-      if (ox2 < 0 || ox1 > 390) continue
-      if (o.t === 'o' && !o.u && px2 > ox1 - 12 && px1 < ox2 + 12 && py2 > o.y - 12 && py1 < o.y + o.h + 12) { p.canDouble = true; o.u = true }
-      else if (o.t === 'b' && px2 > ox1 && px1 < ox2 && py2 > o.y && py1 < o.y + o.h) {
-        if (p.vy >= 0 && py2 - p.vy <= o.y + 12) { p.y = o.y - p.size; p.vy = 0; p.grounded = true } else { this.crash(); return }
-      } else if (o.t === 's' && px2 > ox1 + 6 && px1 < ox2 - 6 && py2 > o.y - o.h + 8) { this.crash(); return }
-    }
-  },
-  crash() { this.saveProgress(); this.deadTimer = 15; try { vibrator.vibrate({ mode: 'short' }) } catch (e) {} },
-  draw() {
-    const ctx = this.ctx; if (!ctx) return
-    if (this.screen === 'menu') {
-      ctx.fillStyle = '#070B19'; ctx.fillRect(0, 0, 390, 450)
-      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('GEOMETRY DASH', 78, 48)
-      for (let i = 0; i < 5; i++) {
-        const lv = this.levels[i], by = 85 + i * 68
-        ctx.fillStyle = lv.ground; ctx.fillRect(25, by, 340, 56)
-        ctx.strokeStyle = lv.accent; ctx.lineWidth = 2; ctx.strokeRect(25, by, 340, 56)
-        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 17px sans-serif'; ctx.fillText(lv.name, 40, by + 26)
-        ctx.fillStyle = lv.accent; ctx.font = '14px sans-serif'; ctx.fillText('РЕКОРД: ' + this.bestScores[i] + '%', 40, by + 46)
+    if (this.deadTimer > 0) {
+      this.deadTimer--
+      if (this.deadTimer === 0) {
+        this.attempts++
+        this.resetRun()
       }
       return
     }
     const lv = this.levels[this.levelIdx]
-    ctx.fillStyle = lv.bg; ctx.fillRect(0, 0, 390, 450)
-    ctx.fillStyle = lv.ground; ctx.fillRect(0, 322, 390, 128)
-    ctx.fillStyle = lv.accent; ctx.fillRect(0, 322, 390, 4)
-    ctx.fillStyle = '#1E293B'; ctx.fillRect(15, 16, 65, 34)
-    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('МЕНЮ', 24, 38)
+    this.scrollX += lv.speed
     const pct = Math.min(100, Math.floor((this.scrollX / lv.len) * 100))
-    ctx.fillStyle = '#1E293B'; ctx.fillRect(95, 22, 210, 20)
-    ctx.fillStyle = lv.accent; ctx.fillRect(95, 22, Math.floor(210 * (pct / 100)), 20)
-    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 15px sans-serif'; ctx.fillText(pct + '%', 318, 38)
-    ctx.fillStyle = '#94A3B8'; ctx.font = '15px sans-serif'; ctx.fillText('ПОПЫТКА #' + this.attempts, 140, 72)
+    if (pct > this.bestScores[this.levelIdx]) this.bestScores[this.levelIdx] = pct
+    if (this.scrollX >= lv.len) {
+      this.bestScores[this.levelIdx] = 100
+      this.screen = 'win'
+      return
+    }
+    const p = this.player
+    p.vy += 1.25
+    p.y += p.vy
+    if (p.y >= 290) {
+      p.y = 290
+      p.vy = 0
+      p.grounded = true
+      p.canDouble = false
+    } else {
+      p.grounded = false
+    }
+    const px1 = p.x + 4
+    const px2 = p.x + p.size - 4
+    const py1 = p.y + 4
+    const py2 = p.y + p.size
     for (let i = 0; i < this.obstacles.length; i++) {
-      const o = this.obstacles[i], ox = o.x - this.scrollX
+      const o = this.obstacles[i]
+      const ox1 = o.x - this.scrollX
+      const ox2 = ox1 + o.w
+      if (ox2 < 0 || ox1 > 390) continue
+      if (o.t === 'o' && !o.u && px2 > ox1 - 12 && px1 < ox2 + 12 && py2 > o.y - 12 && py1 < o.y + o.h + 12) {
+        p.canDouble = true
+        o.u = true
+      } else if (o.t === 'b' && px2 > ox1 && px1 < ox2 && py2 > o.y && py1 < o.y + o.h) {
+        if (p.vy >= 0 && py2 - p.vy <= o.y + 14) {
+          p.y = o.y - p.size
+          p.vy = 0
+          p.grounded = true
+        } else {
+          this.deadTimer = 14
+          return
+        }
+      } else if (o.t === 's' && px2 > ox1 + 6 && px1 < ox2 - 6 && py2 > o.y - o.h + 8) {
+        this.deadTimer = 14
+        return
+      }
+    }
+  },
+
+  draw() {
+    const ctx = this.ctx
+    if (!ctx) return
+    if (this.screen === 'menu') {
+      ctx.fillStyle = '#070B19'
+      ctx.fillRect(0, 0, 390, 450)
+      ctx.fillStyle = '#FFFFFF'
+      ctx.font = 'bold 24px sans-serif'
+      ctx.fillText('GEOMETRY DASH', 82, 48)
+      for (let i = 0; i < 5; i++) {
+        const lv = this.levels[i]
+        const by = 85 + i * 68
+        ctx.fillStyle = lv.ground
+        ctx.fillRect(25, by, 340, 56)
+        ctx.strokeStyle = lv.accent
+        ctx.lineWidth = 2
+        ctx.strokeRect(25, by, 340, 56)
+        ctx.fillStyle = '#FFFFFF'
+        ctx.font = 'bold 16px sans-serif'
+        ctx.fillText(lv.name, 40, by + 26)
+        ctx.fillStyle = lv.accent
+        ctx.font = '14px sans-serif'
+        ctx.fillText('BEST: ' + this.bestScores[i] + '%', 40, by + 46)
+      }
+      return
+    }
+    const lv = this.levels[this.levelIdx]
+    ctx.fillStyle = lv.bg
+    ctx.fillRect(0, 0, 390, 450)
+    ctx.fillStyle = lv.ground
+    ctx.fillRect(0, 322, 390, 128)
+    ctx.fillStyle = lv.accent
+    ctx.fillRect(0, 322, 390, 4)
+    ctx.fillStyle = '#1E293B'
+    ctx.fillRect(15, 16, 70, 34)
+    ctx.fillStyle = '#FFFFFF'
+    ctx.font = 'bold 14px sans-serif'
+    ctx.fillText('MENU', 26, 38)
+    const pct = Math.min(100, Math.floor((this.scrollX / lv.len) * 100))
+    ctx.fillStyle = '#1E293B'
+    ctx.fillRect(95, 22, 210, 20)
+    ctx.fillStyle = lv.accent
+    ctx.fillRect(95, 22, Math.floor(210 * (pct / 100)), 20)
+    ctx.fillStyle = '#FFFFFF'
+    ctx.font = 'bold 15px sans-serif'
+    ctx.fillText(pct + '%', 318, 38)
+    ctx.fillStyle = '#94A3B8'
+    ctx.font = '15px sans-serif'
+    ctx.fillText('TRY #' + this.attempts, 155, 72)
+    for (let i = 0; i < this.obstacles.length; i++) {
+      const o = this.obstacles[i]
+      const ox = o.x - this.scrollX
       if (ox + o.w < 0 || ox > 390) continue
       if (o.t === 's') {
-        ctx.beginPath(); ctx.moveTo(ox, o.y); ctx.lineTo(ox + o.w / 2, o.y - o.h); ctx.lineTo(ox + o.w, o.y); ctx.closePath()
-        ctx.fillStyle = '#EF4444'; ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke()
+        ctx.beginPath()
+        ctx.moveTo(ox, o.y)
+        ctx.lineTo(ox + o.w / 2, o.y - o.h)
+        ctx.lineTo(ox + o.w, o.y)
+        ctx.fillStyle = '#EF4444'
+        ctx.fill()
       } else if (o.t === 'b') {
-        ctx.fillStyle = '#0F172A'; ctx.fillRect(ox, o.y, o.w, o.h); ctx.strokeStyle = lv.accent; ctx.lineWidth = 2; ctx.strokeRect(ox, o.y, o.w, o.h)
+        ctx.fillStyle = '#0F172A'
+        ctx.fillRect(ox, o.y, o.w, o.h)
+        ctx.strokeStyle = lv.accent
+        ctx.lineWidth = 2
+        ctx.strokeRect(ox, o.y, o.w, o.h)
       } else if (o.t === 'o') {
-        ctx.beginPath(); ctx.arc(ox + 13, o.y + 13, 12, 0, Math.PI * 2); ctx.fillStyle = o.u ? '#64748B' : '#FACC15'; ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke()
+        ctx.beginPath()
+        ctx.arc(ox + 13, o.y + 13, 12, 0, 6.28)
+        ctx.fillStyle = o.u ? '#64748B' : '#FACC15'
+        ctx.fill()
       }
     }
     if (this.deadTimer === 0) {
-      const p = this.player; ctx.save(); ctx.translate(p.x + p.size / 2, p.y + p.size / 2); ctx.rotate((p.rot * Math.PI) / 180)
-      ctx.fillStyle = '#FACC15'; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size)
-      ctx.strokeStyle = '#000000'; ctx.lineWidth = 2; ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size)
-      ctx.fillStyle = '#000000'; ctx.fillRect(-8, -7, 6, 6); ctx.fillRect(3, -7, 6, 6); ctx.fillRect(-7, 4, 15, 4); ctx.restore()
+      const p = this.player
+      ctx.fillStyle = '#FACC15'
+      ctx.fillRect(p.x, p.y, p.size, p.size)
+      ctx.strokeStyle = '#000000'
+      ctx.lineWidth = 2
+      ctx.strokeRect(p.x, p.y, p.size, p.size)
+      ctx.fillStyle = '#000000'
+      ctx.fillRect(p.x + 7, p.y + 8, 6, 6)
+      ctx.fillRect(p.x + 19, p.y + 8, 6, 6)
+      ctx.fillRect(p.x + 8, p.y + 20, 16, 4)
     }
     if (this.screen === 'win') {
-      ctx.fillStyle = '#0B132B'; ctx.fillRect(20, 90, 350, 320); ctx.strokeStyle = '#4ADE80'; ctx.lineWidth = 3; ctx.strokeRect(20, 90, 350, 320)
-      ctx.fillStyle = '#4ADE80'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('УРОВЕНЬ ПРОЙДЕН!', 60, 155)
-      ctx.fillStyle = '#FFFFFF'; ctx.font = '18px sans-serif'; ctx.fillText('ПОПЫТОК: ' + this.attempts, 125, 205)
-      ctx.fillStyle = '#2563EB'; ctx.fillRect(55, 260, 280, 60); ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 20px sans-serif'
-      ctx.fillText(this.levelIdx < 4 ? 'СЛЕДУЮЩИЙ УРОВЕНЬ' : 'ВСЕ ПРОЙДЕНЫ', 75, 297)
-      ctx.fillStyle = '#1E293B'; ctx.fillRect(55, 335, 280, 55); ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 18px sans-serif'; ctx.fillText('ВЫБОР УРОВНЯ', 120, 369)
+      ctx.fillStyle = '#0B132B'
+      ctx.fillRect(20, 90, 350, 320)
+      ctx.strokeStyle = '#4ADE80'
+      ctx.lineWidth = 3
+      ctx.strokeRect(20, 90, 350, 320)
+      ctx.fillStyle = '#4ADE80'
+      ctx.font = 'bold 26px sans-serif'
+      ctx.fillText('LEVEL CLEAR!', 95, 155)
+      ctx.fillStyle = '#FFFFFF'
+      ctx.font = '18px sans-serif'
+      ctx.fillText('ATTEMPTS: ' + this.attempts, 130, 205)
+      ctx.fillStyle = '#2563EB'
+      ctx.fillRect(55, 260, 280, 60)
+      ctx.fillStyle = '#FFFFFF'
+      ctx.font = 'bold 20px sans-serif'
+      ctx.fillText(this.levelIdx < 4 ? 'NEXT LEVEL' : 'ALL CLEAR', 130, 297)
+      ctx.fillStyle = '#1E293B'
+      ctx.fillRect(55, 335, 280, 55)
+      ctx.fillStyle = '#CBD5E1'
+      ctx.font = 'bold 18px sans-serif'
+      ctx.fillText('LEVEL SELECT', 125, 369)
     }
   }
 }

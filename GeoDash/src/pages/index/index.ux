@@ -2,80 +2,52 @@
   <div class="root" onclick="onTap">
     <div if="{{screen === 'menu'}}" class="menu">
       <text class="title">GEOMETRY DASH</text>
-      <div class="btn b1" onclick="startLv(0)">
-        <text class="btn-t">1. STEREO MADNESS ({{best0}}%)</text>
-      </div>
-      <div class="btn b2" onclick="startLv(1)">
-        <text class="btn-t">2. BACK ON TRACK ({{best1}}%)</text>
-      </div>
-      <div class="btn b3" onclick="startLv(2)">
-        <text class="btn-t">3. POLARGEIST ({{best2}}%)</text>
-      </div>
-      <div class="btn b4" onclick="startLv(3)">
-        <text class="btn-t">4. DRY OUT ({{best3}}%)</text>
-      </div>
-      <div class="btn b5" onclick="startLv(4)">
-        <text class="btn-t">5. BASE AFTER BASE ({{best4}}%)</text>
-      </div>
+      <div class="btn b1" onclick="startLv(0)"><text class="btn-t">1. STEREO MADNESS ({{best0}}%)</text></div>
+      <div class="btn b2" onclick="startLv(1)"><text class="btn-t">2. BACK ON TRACK ({{best1}}%)</text></div>
+      <div class="btn b3" onclick="startLv(2)"><text class="btn-t">3. POLARGEIST ({{best2}}%)</text></div>
+      <div class="btn b4" onclick="startLv(3)"><text class="btn-t">4. DRY OUT ({{best3}}%)</text></div>
+      <div class="btn b5" onclick="startLv(4)"><text class="btn-t">5. BASE AFTER BASE ({{best4}}%)</text></div>
     </div>
-
-    <div if="{{screen !== 'menu'}}" class="game">
-      <div class="ground"></div>
-      <div class="line"></div>
-
-      <div class="menu-btn" onclick="goMenu">
-        <text class="menu-btn-t">MENU</text>
-      </div>
-
-      <text class="pct-t">{{pct}}%   TRY #{{attempts}}</text>
-
+    <div if="{{screen !== 'menu'}}" class="{{gameCls}}">
+      <div class="ground"></div><div class="line"></div>
+      <div class="menu-btn" onclick="goMenu"><text class="menu-btn-t">MENU</text></div>
+      <div class="bar-bg"><div class="bar-fill" style="width: {{barW}}px;"></div></div>
+      <text class="pct-t">{{pct}}%  TRY #{{attempts}}</text>
       <div for="{{obs}}" tid="id" class="{{$item.cls}}" style="left: {{$item.sx}}px; top: {{$item.y}}px;"></div>
-
-      <div if="{{dead === 0}}" class="player" style="top: {{py}}px;">
-        <div class="eye1"></div>
-        <div class="eye2"></div>
-        <div class="mouth"></div>
-      </div>
-
+      <div if="{{dead === 0}}" class="player" style="top: {{py}}px;"><div class="eye1"></div><div class="eye2"></div><div class="mouth"></div></div>
       <div if="{{screen === 'win'}}" class="win-box">
-        <text class="win-title">LEVEL CLEAR!</text>
-        <text class="win-sub">ATTEMPTS: {{attempts}}</text>
-        <div class="win-btn" onclick="nextLv">
-          <text class="win-btn-t">NEXT LEVEL</text>
-        </div>
-        <div class="win-btn2" onclick="goMenu">
-          <text class="win-btn-t">MENU</text>
-        </div>
+        <text class="win-title">LEVEL CLEAR!</text><text class="win-sub">ATTEMPTS: {{attempts}}</text>
+        <div class="win-btn" onclick="nextLv"><text class="win-btn-t">NEXT LEVEL</text></div>
+        <div class="win-btn2" onclick="goMenu"><text class="win-btn-t">MENU</text></div>
       </div>
     </div>
   </div>
 </template>
-
 <style>
   .root { width: 390px; height: 450px; background-color: #070B19; }
-  .menu { width: 390px; height: 450px; flex-direction: column; align-items: center; padding-top: 28px; }
+  .menu { width: 390px; height: 450px; flex-direction: column; align-items: center; padding-top: 26px; }
   .title { font-size: 24px; color: #FFFFFF; font-weight: bold; margin-bottom: 18px; }
   .btn { width: 340px; height: 56px; border-radius: 12px; justify-content: center; align-items: center; margin-bottom: 12px; border-width: 2px; border-color: #38BDF8; }
-  .b1 { background-color: #1E3A8A; }
-  .b2 { background-color: #065F46; }
-  .b3 { background-color: #581C87; }
-  .b4 { background-color: #7F1D1D; }
-  .b5 { background-color: #78350F; }
+  .b1 { background-color: #1E3A8A; } .b2 { background-color: #065F46; } .b3 { background-color: #581C87; } .b4 { background-color: #7F1D1D; } .b5 { background-color: #78350F; }
   .btn-t { font-size: 16px; color: #FFFFFF; font-weight: bold; }
-  .game { width: 390px; height: 450px; background-color: #081229; }
-  .ground { position: absolute; left: 0px; top: 325px; width: 390px; height: 125px; background-color: #1E3A8A; }
+  .g0 { width: 390px; height: 450px; background-color: #081229; } .g1 { width: 390px; height: 450px; background-color: #051F17; } .g2 { width: 390px; height: 450px; background-color: #1A0933; } .g3 { width: 390px; height: 450px; background-color: #290808; } .g4 { width: 390px; height: 450px; background-color: #211604; }
+  .ground { position: absolute; left: 0px; top: 325px; width: 390px; height: 125px; background-color: #172554; }
   .line { position: absolute; left: 0px; top: 322px; width: 390px; height: 4px; background-color: #38BDF8; }
-  .menu-btn { position: absolute; left: 16px; top: 18px; width: 68px; height: 34px; background-color: #1E293B; border-radius: 8px; justify-content: center; align-items: center; }
+  .menu-btn { position: absolute; left: 16px; top: 16px; width: 68px; height: 34px; background-color: #1E293B; border-radius: 8px; justify-content: center; align-items: center; }
   .menu-btn-t { font-size: 13px; color: #FFFFFF; font-weight: bold; }
-  .pct-t { position: absolute; left: 110px; top: 24px; font-size: 18px; color: #38BDF8; font-weight: bold; }
-  .spike { position: absolute; width: 26px; height: 28px; background-color: #EF4444; border-radius: 4px; }
-  .block { position: absolute; width: 76px; height: 38px; background-color: #38BDF8; border-radius: 4px; }
-  .orb { position: absolute; width: 26px; height: 26px; background-color: #FACC15; border-radius: 13px; }
-  .orb-used { position: absolute; width: 26px; height: 26px; background-color: #64748B; border-radius: 13px; }
-  .player { position: absolute; left: 80px; width: 32px; height: 32px; background-color: #FACC15; border-width: 2px; border-color: #000000; }
-  .eye1 { position: absolute; left: 5px; top: 6px; width: 6px; height: 6px; background-color: #000000; }
-  .eye2 { position: absolute; left: 17px; top: 6px; width: 6px; height: 6px; background-color: #000000; }
-  .mouth { position: absolute; left: 6px; top: 18px; width: 16px; height: 4px; background-color: #000000; }
+  .bar-bg { position: absolute; left: 96px; top: 22px; width: 210px; height: 14px; background-color: #1E293B; border-radius: 7px; }
+  .bar-fill { height: 14px; background-color: #4ADE80; border-radius: 7px; }
+  .pct-t { position: absolute; left: 120px; top: 44px; font-size: 15px; color: #CBD5E1; font-weight: bold; }
+  .spike-base { position: absolute; width: 26px; height: 14px; background-color: #DC2626; border-radius: 2px; }
+  .spike-tip { position: absolute; width: 12px; height: 14px; background-color: #FCA5A5; border-radius: 3px; }
+  .block { position: absolute; width: 84px; height: 36px; background-color: #0F172A; border-width: 2px; border-color: #38BDF8; border-radius: 4px; }
+  .pad { position: absolute; width: 34px; height: 10px; background-color: #FACC15; border-radius: 5px; }
+  .orb { position: absolute; width: 26px; height: 26px; background-color: #FACC15; border-width: 2px; border-color: #FFFFFF; border-radius: 13px; }
+  .orb-used { position: absolute; width: 26px; height: 26px; background-color: #475569; border-radius: 13px; }
+  .player { position: absolute; left: 80px; width: 32px; height: 32px; background-color: #FACC15; border-width: 2px; border-color: #000000; border-radius: 4px; }
+  .eye1 { position: absolute; left: 5px; top: 6px; width: 6px; height: 6px; background-color: #0284C7; }
+  .eye2 { position: absolute; left: 17px; top: 6px; width: 6px; height: 6px; background-color: #0284C7; }
+  .mouth { position: absolute; left: 6px; top: 18px; width: 16px; height: 4px; background-color: #0284C7; }
   .win-box { position: absolute; left: 25px; top: 90px; width: 340px; height: 300px; background-color: #0B132B; border-width: 3px; border-color: #4ADE80; border-radius: 16px; flex-direction: column; align-items: center; padding-top: 28px; }
   .win-title { font-size: 26px; color: #4ADE80; font-weight: bold; margin-bottom: 12px; }
   .win-sub { font-size: 18px; color: #FFFFFF; margin-bottom: 26px; }
@@ -83,225 +55,58 @@
   .win-btn2 { width: 260px; height: 48px; background-color: #1E293B; border-radius: 12px; justify-content: center; align-items: center; }
   .win-btn-t { font-size: 18px; color: #FFFFFF; font-weight: bold; }
 </style>
-
 <script>
 export default {
-  private: {
-    screen: 'menu',
-    lv: 0,
-    best0: 0, best1: 0, best2: 0, best3: 0, best4: 0,
-    py: 290,
-    vy: 0,
-    grounded: true,
-    canDouble: false,
-    scrollX: 0,
-    levelLen: 2600,
-    speed: 8,
-    pct: 0,
-    attempts: 1,
-    dead: 0,
-    allObs: [],
-    obs: [],
-    timer: null
-  },
-
-  onHide() {
-    this.stopLoop()
-  },
-
-  onDestroy() {
-    this.stopLoop()
-  },
-
-  stopLoop() {
-    if (this.timer) {
-      clearInterval(this.timer)
-      this.timer = null
-    }
-  },
-
+  private: { screen: 'menu', gameCls: 'g0', lv: 0, best0: 0, best1: 0, best2: 0, best3: 0, best4: 0, py: 290, vy: 0, grounded: true, canDouble: false, scrollX: 0, levelLen: 3200, speed: 4.5, pct: 0, barW: 0, attempts: 1, dead: 0, allObs: [], obs: [], timer: null },
+  onHide() { this.stopLoop() },
+  onDestroy() { this.stopLoop() },
+  stopLoop() { if (this.timer) { clearInterval(this.timer); this.timer = null } },
   startLv(idx) {
-    const speeds = [8, 9, 10, 11, 12]
-    const lens = [2600, 3000, 3400, 3800, 4300]
-    this.lv = idx
-    this.speed = speeds[idx]
-    this.levelLen = lens[idx]
-    this.attempts = 1
-    this.resetRun()
-    this.screen = 'play'
-    this.stopLoop()
-    this.timer = setInterval(() => { this.tick() }, 40)
+    const sp = [4.5, 5.0, 5.5, 6.0, 6.5], ln = [3200, 3800, 4400, 5000, 5800]
+    this.lv = idx; this.gameCls = 'g' + idx; this.speed = sp[idx]; this.levelLen = ln[idx]; this.attempts = 1; this.resetRun(); this.screen = 'play'; this.stopLoop()
+    this.timer = setInterval(() => { this.tick() }, 20)
   },
-
+  addSpike(list, idRef, x, baseY) { list.push({ id: idRef.v++, t: 's', x: x, sx: x, y: baseY - 14, w: 26, h: 14, cls: 'spike-base' }, { id: idRef.v++, t: 'd', x: x + 7, sx: x + 7, y: baseY - 28, w: 12, h: 14, cls: 'spike-tip' }) },
   resetRun() {
-    const list = []
-    let x = 500
-    let id = 1
-    let seed = (this.lv + 1) * 137
+    const list = [], idRef = { v: 1 }; let x = 480, seed = (this.lv + 1) * 193
     const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 }
-    while (x < this.levelLen - 260) {
+    while (x < this.levelLen - 320) {
       const r = rnd()
-      if (r < 0.34) {
-        list.push({ id: id++, t: 's', x: x, sx: x, y: 294, w: 26, h: 28, cls: 'spike' })
-        x += 235
-      } else if (r < 0.58 && this.lv >= 1) {
-        list.push({ id: id++, t: 's', x: x, sx: x, y: 294, w: 26, h: 28, cls: 'spike' })
-        list.push({ id: id++, t: 's', x: x + 28, sx: x + 28, y: 294, w: 26, h: 28, cls: 'spike' })
-        x += 275
-      } else if (r < 0.80) {
-        list.push({ id: id++, t: 'b', x: x, sx: x, y: 284, w: 76, h: 38, cls: 'block' })
-        x += 275
+      if (r < 0.25) { this.addSpike(list, idRef, x, 322); x += 250 }
+      else if (r < 0.45 && this.lv >= 1) { this.addSpike(list, idRef, x, 322); this.addSpike(list, idRef, x + 28, 322); x += 290 }
+      else if (r < 0.70) {
+        list.push({ id: idRef.v++, t: 'b', x: x, sx: x, y: 286, w: 84, h: 36, cls: 'block' }, { id: idRef.v++, t: 'b', x: x + 115, sx: x + 115, y: 250, w: 84, h: 36, cls: 'block' })
+        if (this.lv >= 2) this.addSpike(list, idRef, x + 150, 250); x += 320
+      } else if (r < 0.85) {
+        list.push({ id: idRef.v++, t: 'p', x: x, sx: x, y: 312, w: 34, h: 10, cls: 'pad' }, { id: idRef.v++, t: 'b', x: x + 70, sx: x + 70, y: 240, w: 84, h: 36, cls: 'block' })
+        this.addSpike(list, idRef, x + 75, 322); this.addSpike(list, idRef, x + 105, 322); x += 290
       } else {
-        list.push({ id: id++, t: 's', x: x, sx: x, y: 294, w: 26, h: 28, cls: 'spike' })
-        list.push({ id: id++, t: 'o', x: x + 32, sx: x + 32, y: 242, w: 26, h: 26, cls: 'orb', u: false })
-        list.push({ id: id++, t: 's', x: x + 64, sx: x + 64, y: 294, w: 26, h: 28, cls: 'spike' })
-        x += 310
+        this.addSpike(list, idRef, x, 322); list.push({ id: idRef.v++, t: 'o', x: x + 36, sx: x + 36, y: 235, w: 26, h: 26, cls: 'orb', u: false }); this.addSpike(list, idRef, x + 72, 322); x += 310
       }
     }
-    this.allObs = list
-    this.py = 290
-    this.vy = 0
-    this.grounded = true
-    this.canDouble = false
-    this.scrollX = 0
-    this.dead = 0
-    this.pct = 0
+    this.allObs = list; this.py = 290; this.vy = 0; this.grounded = true; this.canDouble = false; this.scrollX = 0; this.dead = 0; this.pct = 0; this.barW = 0
   },
-
-  goMenu() {
-    this.stopLoop()
-    this.screen = 'menu'
-  },
-
-  nextLv() {
-    if (this.lv < 4) this.startLv(this.lv + 1)
-    else this.goMenu()
-  },
-
-  onTap() {
-    if (this.screen !== 'play' || this.dead > 0) return
-    if (this.grounded) {
-      this.vy = -15
-      this.grounded = false
-    } else if (this.canDouble) {
-      this.vy = -15
-      this.canDouble = false
-    }
-  },
-
-  saveBest(p) {
-    if (this.lv === 0 && p > this.best0) this.best0 = p
-    if (this.lv === 1 && p > this.best1) this.best1 = p
-    if (this.lv === 2 && p > this.best2) this.best2 = p
-    if (this.lv === 3 && p > this.best3) this.best3 = p
-    if (this.lv === 4 && p > this.best4) this.best4 = p
-  },
-
+  goMenu() { this.stopLoop(); this.screen = 'menu' },
+  nextLv() { if (this.lv < 4) this.startLv(this.lv + 1); else this.goMenu() },
+  onTap() { if (this.screen !== 'play' || this.dead > 0) return; if (this.grounded) { this.vy = -10.8; this.grounded = false } else if (this.canDouble) { this.vy = -10.8; this.canDouble = false } },
+  saveBest(p) { if (this.lv === 0 && p > this.best0) this.best0 = p; if (this.lv === 1 && p > this.best1) this.best1 = p; if (this.lv === 2 && p > this.best2) this.best2 = p; if (this.lv === 3 && p > this.best3) this.best3 = p; if (this.lv === 4 && p > this.best4) this.best4 = p },
   tick() {
     if (this.screen !== 'play') return
-    if (this.dead > 0) {
-      this.dead--
-      if (this.dead === 0) {
-        this.attempts++
-        this.resetRun()
-      }
-      return
-    }
-    this.scrollX += this.speed
-    const p = Math.min(100, Math.floor((this.scrollX / this.levelLen) * 100))
-    this.pct = p
-    this.saveBest(p)
-
-    if (this.scrollX >= this.levelLen) {
-      this.saveBest(100)
-      this.stopLoop()
-      this.screen = 'win'
-      return
-    }
-
-    this.vy += 1.3
-    this.py += this.vy
-    if (this.py >= 290) {
-      this.py = 290
-      this.vy = 0
-      this.grounded = true
-      this.canDouble = false
-    } else {
-      this.grounded = false
-    }
-
-    const vis = []
-    const px1 = 84
-    const px2 = 108
-    const py1 = this.py + 4
-    const py2 = this.py + 32
-    this.canDouble = false
-} else {
-this.grounded = false
-}
-const vis = []
-const px1 = 84
-const px2 = 108
-const py1 = this.py + 4
-const py2 = this.py + 32
-for (let i = 0; i < this.allObs.length; i++) {
-const o = this.allObs[i]
-const sx = Math.round(o.x - this.scrollX)
-if (sx + o.w < -20 || sx > 410) continue
-o.sx = sx
-vis.push(o)
-if (o.t === 'p' && px2 > sx && px1 < sx + o.w && py2 >= o.y && py1 < o.y + o.h) {
-this.vy = -14.2
-this.grounded = false
-} else if (o.t === 'o' && !o.u && px2 > sx - 14 && px1 < sx + o.w + 14 && py2 > o.y - 14 && py1 < o.y + o.h + 14) {
-this.canDouble = true
-o.u = true
-o.cls = 'orb-used'
-} else if (o.t === 'b' && px2 > sx && px1 < sx + o.w && py2 > o.y && py1 < o.y + o.h) {
-if (this.vy >= 0 && py2 - this.vy <= o.y + 16) {
-this.py = o.y - 32
-this.vy = 0
-this.grounded = true
-} else {
-this.dead = 24
-return
-}
-} else if (o.t === 's' && px2 > sx + 5 && px1 < sx + o.w - 5 && py2 > o.y - 8) {
-this.dead = 24
-return
-}
-}
-this.obs = vis
-}
-}
-
+    if (this.dead > 0) { this.dead--; if (this.dead === 0) { this.attempts++; this.resetRun() } return }
+    this.scrollX += this.speed; const p = Math.min(100, Math.floor((this.scrollX / this.levelLen) * 100)); this.pct = p; this.barW = Math.floor(210 * (p / 100)); this.saveBest(p)
+    if (this.scrollX >= this.levelLen) { this.saveBest(100); this.stopLoop(); this.screen = 'win'; return }
+    this.vy += 0.62; this.py += this.vy
+    if (this.py >= 290) { this.py = 290; this.vy = 0; this.grounded = true; this.canDouble = false } else { this.grounded = false }
+    const vis = [], px1 = 84, px2 = 108, py1 = this.py + 4, py2 = this.py + 32
     for (let i = 0; i < this.allObs.length; i++) {
-      const o = this.allObs[i]
-      const sx = o.x - this.scrollX
+      const o = this.allObs[i], sx = Math.round(o.x - this.scrollX)
       if (sx + o.w < -20 || sx > 410) continue
-      o.sx = sx
-      vis.push(o)
-
-      if (o.t === 'o' && !o.u && px2 > sx - 12 && px1 < sx + o.w + 12 && py2 > o.y - 12 && py1 < o.y + o.h + 12) {
-        this.canDouble = true
-        o.u = true
-        o.cls = 'orb-used'
-      } else if (o.t === 'b' && px2 > sx && px1 < sx + o.w && py2 > o.y && py1 < o.y + o.h) {
-        if (this.vy >= 0 && py2 - this.vy <= o.y + 16) {
-          this.py = o.y - 32
-          this.vy = 0
-          this.grounded = true
-        } else {
-          this.dead = 14
-          return
-        }
-      } else if (o.t === 's' && px2 > sx + 5 && px1 < sx + o.w - 5 && py2 > o.y + 6) {
-        this.dead = 14
-        return
+      o.sx = sx; vis.push(o)
+      if (o.t === 'p' && px2 > sx && px1 < sx + o.w && py2 >= o.y && py1 < o.y + o.h) { this.vy = -14.2; this.grounded = false }
+      else if (o.t === 'o' && !o.u && px2 > sx - 14 && px1 < sx + o.w + 14 && py2 > o.y - 14 && py1 < o.y + o.h + 14) { this.canDouble = true; o.u = true; o.cls = 'orb-used' }
+      else if (o.t === 'b' && px2 > sx && px1 < sx + o.w && py2 > o.y && py1 < o.y + o.h) { if (this.vy >= 0 && py2 - this.vy <= o.y + 16) { this.py = o.y - 32; this.vy = 0; this.grounded = true } else { this.dead = 24; return } }
+      else if (o.t === 's' && px2 > sx + 5 && px1 < sx + o.w - 5 && py2 > o.y - 8) { this.dead = 24; return }
       }
-    }
-    this.obs = vis
-  }
-}
-</script>
-
+      this.obs = vis
+      }
+      }

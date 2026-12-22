@@ -56,6 +56,7 @@
   .win-btn-t { font-size: 18px; color: #FFFFFF; font-weight: bold; }
 </style>
 <script>
+import { buildObstacles } from './game.js'
 export default {
   private: { screen: 'menu', gameCls: 'g0', lv: 0, best0: 0, best1: 0, best2: 0, best3: 0, best4: 0, py: 290, vy: 0, grounded: true, canDouble: false, scrollX: 0, levelLen: 3200, speed: 4.5, pct: 0, barW: 0, attempts: 1, dead: 0, allObs: [], obs: [], timer: null },
   onHide() { this.stopLoop() },
@@ -66,25 +67,9 @@ export default {
     this.lv = idx; this.gameCls = 'g' + idx; this.speed = sp[idx]; this.levelLen = ln[idx]; this.attempts = 1; this.resetRun(); this.screen = 'play'; this.stopLoop()
     this.timer = setInterval(() => { this.tick() }, 20)
   },
-  addSpike(list, idRef, x, baseY) { list.push({ id: idRef.v++, t: 's', x: x, sx: x, y: baseY - 14, w: 26, h: 14, cls: 'spike-base' }, { id: idRef.v++, t: 'd', x: x + 7, sx: x + 7, y: baseY - 28, w: 12, h: 14, cls: 'spike-tip' }) },
   resetRun() {
-    const list = [], idRef = { v: 1 }; let x = 480, seed = (this.lv + 1) * 193
-    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 }
-    while (x < this.levelLen - 320) {
-      const r = rnd()
-      if (r < 0.25) { this.addSpike(list, idRef, x, 322); x += 250 }
-      else if (r < 0.45 && this.lv >= 1) { this.addSpike(list, idRef, x, 322); this.addSpike(list, idRef, x + 28, 322); x += 290 }
-      else if (r < 0.70) {
-        list.push({ id: idRef.v++, t: 'b', x: x, sx: x, y: 286, w: 84, h: 36, cls: 'block' }, { id: idRef.v++, t: 'b', x: x + 115, sx: x + 115, y: 250, w: 84, h: 36, cls: 'block' })
-        if (this.lv >= 2) this.addSpike(list, idRef, x + 150, 250); x += 320
-      } else if (r < 0.85) {
-        list.push({ id: idRef.v++, t: 'p', x: x, sx: x, y: 312, w: 34, h: 10, cls: 'pad' }, { id: idRef.v++, t: 'b', x: x + 70, sx: x + 70, y: 240, w: 84, h: 36, cls: 'block' })
-        this.addSpike(list, idRef, x + 75, 322); this.addSpike(list, idRef, x + 105, 322); x += 290
-      } else {
-        this.addSpike(list, idRef, x, 322); list.push({ id: idRef.v++, t: 'o', x: x + 36, sx: x + 36, y: 235, w: 26, h: 26, cls: 'orb', u: false }); this.addSpike(list, idRef, x + 72, 322); x += 310
-      }
-    }
-    this.allObs = list; this.py = 290; this.vy = 0; this.grounded = true; this.canDouble = false; this.scrollX = 0; this.dead = 0; this.pct = 0; this.barW = 0
+    this.allObs = buildObstacles(this.lv, this.levelLen)
+    this.py = 290; this.vy = 0; this.grounded = true; this.canDouble = false; this.scrollX = 0; this.dead = 0; this.pct = 0; this.barW = 0
   },
   goMenu() { this.stopLoop(); this.screen = 'menu' },
   nextLv() { if (this.lv < 4) this.startLv(this.lv + 1); else this.goMenu() },
@@ -106,7 +91,9 @@ export default {
       else if (o.t === 'o' && !o.u && px2 > sx - 14 && px1 < sx + o.w + 14 && py2 > o.y - 14 && py1 < o.y + o.h + 14) { this.canDouble = true; o.u = true; o.cls = 'orb-used' }
       else if (o.t === 'b' && px2 > sx && px1 < sx + o.w && py2 > o.y && py1 < o.y + o.h) { if (this.vy >= 0 && py2 - this.vy <= o.y + 16) { this.py = o.y - 32; this.vy = 0; this.grounded = true } else { this.dead = 24; return } }
       else if (o.t === 's' && px2 > sx + 5 && px1 < sx + o.w - 5 && py2 > o.y - 8) { this.dead = 24; return }
-      }
-      this.obs = vis
-      }
-      }
+    }
+    this.obs = vis
+  }
+}
+</script>
+

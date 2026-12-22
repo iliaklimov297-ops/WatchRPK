@@ -1,40 +1,24 @@
-name: Build All RPKs
-
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '16'
-
-      - name: Build RPK apps
-        run: |
-          mkdir -p READY_RPK
-          for dir in */; do
-            if [ "$dir" != "READY_RPK/" ] && [ -f "${dir}package.json" ]; then
-              cd "$dir"
-              mkdir -p src/common
-              python3 -c "import zlib, struct; w=h=80; raw=b''.join(b'\x00'+b'\x25\x63\xeb\xff'*w for _ in range(h)); png=b'\x89PNG\r\n\x1a\n'+b''.join(struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff) for t,d in [(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0)),(b'IDAT',zlib.compress(raw)),(b'IEND',b'')]); open('src/common/logo.png','wb').write(png)"
-              npm install aiot-toolkit@1.0.18
-              ./node_modules/.bin/aiot build
-              cp dist/*.rpk ../READY_RPK/
-              cd ..
-            fi
-          done
-
-      - name: Upload RPKs
-        uses: actions/upload-artifact@v4
-        with:
-          name: Watch-RPK-Apps
-          path: READY_RPK/*.rpk
+{
+  "package": "com.custom.geodash",
+  "name": "GeoDash",
+  "versionName": "3.0.0",
+  "versionCode": 3,
+  "minPlatformVersion": 1000,
+  "icon": "/common/logo.png",
+  "deviceTypeList": [
+    "watch"
+  ],
+  "features": [],
+  "config": {
+    "logLevel": "off",
+    "designWidth": 390
+  },
+  "router": {
+    "entry": "pages/index",
+    "pages": {
+      "pages/index": {
+        "component": "index"
+      }
+    }
+  }
+}
